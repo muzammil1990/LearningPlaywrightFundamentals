@@ -1,65 +1,40 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Locator } from '@playwright/test';
 
-test.describe('Javascript Alerts', () => {
-    // Group the testcases toghter
+const URL = 'https://www.flipkart.com/search'
+
+test.describe('Flipkart Seach via the SVG', () => {
 
     test.beforeEach(async ({ page }) => {
-        await page.goto('https://the-internet.herokuapp.com/javascript_alerts');
-    });
+        console.log("Before running any Testcase!")
+        await page.goto(URL);
+    })
 
-    test('JS Alert accept 1', async ({ page }) => {
+    test('TC#1 @smoke @regression', async ({ page }) => {
 
-        // Register the dialog handler BEFORE triggering the alert
+        await page.locator('input[name="q"]').fill("macmini");
+        //await page.getByTitle('Search for products, brands and more').fill('macmini');
 
-        page.once('dialog', async dialog => {
-            console.log('Alert type:', dialog.type());
-            console.log('Alert message:', dialog.message());
-            expect(dialog.message()).toBe('I am a JS Alert');
-            await dialog.accept();
-        });
+        const svgElements: Locator = page.locator('svg');
+        await svgElements.first().click();
 
 
-        await page.getByRole('button', { name: "Click for JS Alert" }).click();
-        // await page.getByText('Click for JS Alert').click();
-        // await page.locator('//button[text()="Click for JS Alert"]').click();
-        // await page.locator('button', { hasText: 'Click for JS Alert' }).click();
+        // const svgElementsAll: Locator[] = await page.locator('svg').all();
+        // for(let svgElement in svgElementsAll){
+        //     // find and click()
+        // }
 
-        await expect(page.locator('#result')).toHaveText('You successfully clicked an alert');
+        // //div[contains(@data-id,'CPU') or contains(@data-id,'ACC') or contains(@data-id,'COM') or contains(@data-id,'MP')]/div/a[2]
+        const titleResults: Locator = page.locator("//div[contains(@data-id,'CPU') or contains(@data-id,'ACC') or contains(@data-id,'COM') or contains(@data-id,'MP')]/div/a[2]");
 
+        const count: number = await titleResults.count();
+        for (let i = 0; i < count; i++) {
+            const title: string | null = await titleResults.nth(i).textContent();
+            console.log(title);
+        }
 
-    });
-    test('JS Confirm accept 2', async ({ page }) => {
-
-        page.once('dialog', async dialog => {
-            console.log('Alert type:', dialog.type());
-            expect(dialog.type()).toBe('confirm');
-            console.log('Alert message:', dialog.message());
-            expect(dialog.message()).toBe('I am a JS Confirm');
-            await dialog.accept();
-            //await dialog.dismiss();
-        });
-
-        await page.locator('button', { hasText: 'Click for JS Confirm' }).click();
-        await expect(page.locator('#result')).toHaveText('You clicked: Ok');
-
-
-
+        await page.pause();
 
     });
-    test('JS Prompt accept 3', async ({ page }) => {
 
-        const inputText = 'Hello from The Testing Academy';
-
-        page.once('dialog', async dialog => {
-            expect(dialog.type()).toBe('prompt');
-            expect(dialog.defaultValue()).toBe('');
-            await dialog.accept(inputText);
-            //await dialog.dismiss();
-        });
-
-        await page.locator('button', { hasText: 'Click for JS Prompt' }).click();
-        await expect(page.locator('#result')).toHaveText(`You entered: ${inputText}`);
-
-    });
 
 });
